@@ -1252,6 +1252,8 @@
                 <option>Not sure yet — help me choose</option>
               </select>
             </label>
+            <!-- honeypot: hidden from humans, bots fill it -->
+            <input type="text" name="website" style="position:absolute;left:-9999px;opacity:0;pointer-events:none;height:0;overflow:hidden;" tabindex="-1" autocomplete="off" aria-hidden="true">
             <button class="lead-submit" type="submit">Submit
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </button>
@@ -2091,6 +2093,14 @@
       e.preventDefault();
       if(!form.reportValidity()) return;
       const btn = form.querySelector('.lead-submit');
+      /* Honeypot check — bots fill the hidden "website" field, humans don't */
+      const hp = form.querySelector('input[name="website"]');
+      if(hp && hp.value.trim() !== ''){
+        if(note) note.hidden = false;
+        if(btn) btn.textContent = 'Submitted ✓';
+        form.querySelectorAll('input,select,textarea,button').forEach(el=>{ el.disabled = true; });
+        return;
+      }
       const endpoint = form.getAttribute('action');
       const lock = ()=> form.querySelectorAll('input,select,textarea,button').forEach(el=>{ el.disabled = true; });
 
